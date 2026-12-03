@@ -240,6 +240,7 @@ function MiniConsole:clear() self.lineBuffer = { "" } end
 function MiniConsole:setFontSize(n) self.fontSize = n end
 function MiniConsole:setWrap(n) self.wrap = n end
 function MiniConsole:enableAutoWrap() self.autoWrap = true end
+function MiniConsole:disableAutoWrap() self.autoWrap = false end
 function MiniConsole:setBufferSize(lines, deleteBatch) methodFail(self, "setBufferSize"); self.maxLines, self.deleteBatch = lines, deleteBatch end
 function MiniConsole:appendBuffer() methodFail(self, "appendBuffer"); addText(self, F.currentLine .. "\n") end
 function MiniConsole:setColor(...) self.color = { ... } end

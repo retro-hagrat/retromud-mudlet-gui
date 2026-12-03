@@ -21,11 +21,25 @@ local function stripPct()
     return math.min(30, math.max(2, STRIP_PX * 100 / h))
 end
 
+-- A slot that was never laid out (compact from the start) is a few pixels wide. Auto wrap would then put one
+-- letter on each line for good, so wrap at a fixed width that fits the narrowest column until there is a real one.
+local MIN_SLOT_PX, FALLBACK_WRAP = 100, 32
+local function setWrapping(c)
+    local ok, w = pcall(function() return S.slot:get_width() end)
+    if ok and type(w) == "number" and w < MIN_SLOT_PX then
+        pcall(c.disableAutoWrap, c)
+        pcall(c.setWrap, c, FALLBACK_WRAP)
+    else
+        pcall(c.enableAutoWrap, c)
+    end
+end
+
 local function refit() -- the slot may have a new size after a layout change
     if not S.built or not S.strip then return end
     local pct = stripPct()
     pcall(S.strip.resize, S.strip, "100%", pct .. "%")
     for _, c in pairs(S.consoles or {}) do
+        setWrapping(c)
         pcall(c.move, c, 0, pct .. "%")
         pcall(c.resize, c, "100%", (100 - pct) .. "%")
     end
@@ -151,7 +165,7 @@ local function addTab(id)
     S.objs[#S.objs + 1] = c
     S.consoles[id] = c
     pcall(c.setFontSize, c, fontSize())
-    pcall(c.enableAutoWrap, c)
+    setWrapping(c)
     local max = S.env.settings and S.env.settings.chat and S.env.settings.chat.maxLines
     if type(max) ~= "number" or max < 1 or max ~= math.floor(max) or max > 1000000 then max = 2000 end -- Lua 5.1: no math.tointeger
     -- shortcut: batch size 1 is a guess for the real call, check in a live profile

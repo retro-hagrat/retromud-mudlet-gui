@@ -305,6 +305,13 @@ eq(F.objects["rmgui.chat.console.all"].fontSize, 14, "saved font size used")
 env.settings.chat.fontSize = "big"; G.init(env)
 eq(F.objects["rmgui.chat.console.all"].fontSize, 10, "bad saved font size falls back")
 
+---------------------------------------------------------------- a slot with no width (compact from the start)
+world(); slot.width = 2; G.init(env)
+local all = F.objects["rmgui.chat.console.all"]
+eq(all.autoWrap, false, "no auto wrap in a slot with no width")
+eq(all.wrap, 32, "fixed wrap instead")
+slot.width = 360; F.fire("rmgui.onLayout", { layout = "wide" })
+eq(all.autoWrap, true, "auto wrap once the slot has a width")
 
 if COVER then
     debug.sethook()
