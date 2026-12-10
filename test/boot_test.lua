@@ -48,9 +48,9 @@ eq(F.files[F.home .. "/retromud-gui-settings.lua"].theme, "raji", "theme saved")
 local function lines(t) local n = 0 for _ in t:gmatch("[^\n]+") do n = n + 1 end return n end
 F.output = {}; F.sendAlias("rgui")
 eq(F.output[1]:find("^%[rmgui%] RetroMUD GUI") ~= nil, true, "rgui alone shows the help title")
-eq(lines(F.output[1]), 7, "help has a title and six commands")
+eq(lines(F.output[1]), 6, "help has a title and five commands")
 eq(F.output[1]:find("rgui help", 1, true) ~= nil, true, "help lists rgui help")
-F.output = {}; F.sendAlias("rgui help"); eq(lines(F.output[1] or ""), 7, "rgui help shows the help too")
+F.output = {}; F.sendAlias("rgui help"); eq(lines(F.output[1] or ""), 6, "rgui help shows the help too")
 F.sendAlias("rgui layout compact"); eq(rmgui.boot.env.settings.layout.mode, "compact", "layout alias")
 F.fire("sysLoadEvent"); eq(rmgui.core.state().started, true, "later sysLoadEvent harmless")
 

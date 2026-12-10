@@ -38,7 +38,6 @@ The GUI works in a live Mudlet profile. It has these parts:
 - A party panel.
 - A chat panel with tabs and a font size control.
 - Buttons.
-- World transport aliases.
 - A map host.
 
 `doc/design.md` describes the modules. `doc/spec/` has the specifications.
@@ -62,8 +61,6 @@ The package adds these commands. Type them in the Mudlet command line.
 | `rgui theme <name>` | Switches to a theme. |
 | `rgui theme reload` | Reads your theme files again and applies the active theme. |
 | `rgui layout wide\|compact\|auto` | Chooses the layout of the screen. |
-| `wt` | Lists the world transport aliases. |
-| `wt shaft <name>`, `wt ship <name>`, `wt key <name>`, `wt pod <name>`, `wt grove <name>`, `wt gate <name>` | Walks to a world exit. Each walk works only from one start room. See "World transport". |
 
 ## Themes
 
@@ -166,36 +163,7 @@ To fill the panel, type `pssa`. The panel shows the last output of `pssa`. To re
 
 ## World transport
 
-The world transport aliases walk you to a world exit. An alias is a short command that runs a script. These aliases send one plain command for each step. They do not use the map. For this reason, each walk works only from the room in the table below. If you start in another room, the walk ends in the wrong place.
-
-The routes come from the [world exits page](https://retrowiki.wikidot.com/world-exits) of the RetroWIKI (page revision 2125, 18 July 2025). The routes are in `src/scripts/transport/routes.lua`. If the wiki changes, edit that file.
-
-Type `wt` to list all aliases. In the alias editor of Mudlet, the aliases are in the group `retromud-gui` / `world-transport`. This group is separate from your own aliases, so the names never clash.
-
-| Alias | Walks to | Start here |
-|---|---|---|
-| `wt shaft <0-9>` | a Crypt shaft | Ngate Igneous, the north gate of Igneous City on Crypt |
-| `wt ship <name>` | a Wysoom ship | Sgate Sauronan, the south gate of Sauronan on Wysoom |
-| `wt key <name>` | an exit near Keystone | Ngate Keystone, the north entrance to Keystone |
-| `wt pod <name>` | a Sosel pod | Wgate Edon, the west gate of Edon on Sosel |
-| `wt grove <name>` | the same Sosel pods | the secluded grove, the exit of the Druid guild to the jungle on Sosel |
-| `wt gate <name>` | a Perdow gate | the Quest Shrine in the SW corner of Perdow |
-
-These names work with the aliases:
-
-- ship: `bar` Barrier Island, `esh` Eastern Shore, `lag` Lagoon, `nep` Northeast Point, `swa` Swamp, `toh` Tohunga Island, `tro` Tropical Island, `val` Valley of Dreams, `wcl` Western Cliffs, `wsh` Western Shore.
-- key: `aba` Abarack, `alt` Altar/Forest, `bio` Biomancer, `gyd` Gydnia, `key` Keystone, `pal` Paladin, `tem` Templar.
-- pod and grove: the world that you want to reach. The names are `welstar`, `perdow`, `wysoom`, `crypt`, and `raji`.
-- gate: `crypt`, `perdow`, `raji`, `sosel`, `welstar`, `wysoom`, `castle`, `cave`, and `pocket`.
-
-The walks send one command for each step. A blocked step (for example a door or a monster) does not stop the rest of the walk.
-
-These exits have no alias:
-
-- The exits of Raji. They move around inside the Rift.
-- The daily list of which shaft, ship and statue lead where. It changes at each boot. See the wiki.
-- The Welstar statues.
-- The Crypt shafts A to G. The wiki has no walk for them.
+The world transport aliases (`wt`) moved to the `retromud-qol` package in GUI 0.0.8.
 
 ## License
 

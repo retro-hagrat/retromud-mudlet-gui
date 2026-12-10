@@ -43,10 +43,6 @@
     "isFolder": "yes",
     "isActive": "yes"
   },
-  {"name": "transport",
-    "isFolder": "yes",
-    "isActive": "yes"
-  },
   {"name": "boot",
     "isFolder": "yes",
     "isActive": "yes"

@@ -34,7 +34,6 @@ local HELP = {
     { "rgui theme <name>", "switch theme" },
     { "rgui theme reload", "read your theme files again" },
     { "rgui layout <mode>", "wide, compact or auto" },
-    { "wt", "list the world transport aliases (wt shaft, ship, key, pod, grove, gate)" },
 }
 function rmgui.boot.help()
     local lines = { "<cyan>[rmgui]<reset> RetroMUD GUI" }

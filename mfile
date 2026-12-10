@@ -3,6 +3,6 @@
   "title": "RetroMUD GUI",
   "description": "Geyser GUI for RetroMUD (www.retromud.org): status bar and mapper host.",
   "author": "retromud contributors",
-  "version": "0.0.7",
+  "version": "0.0.8",
   "dependencies": "retromud-mapper"
 }
