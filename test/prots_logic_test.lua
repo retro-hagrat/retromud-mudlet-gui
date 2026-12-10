@@ -106,11 +106,16 @@ local lines, timed = M.grid({
     { name = "Hagrat", recs = { a = { state = "on", endsAt = 1030 } }, isSelf = true },
     { name = "Bob", recs = { c = { state = "on" } } },
 }, defs, { "b" }, now)
-eq(#lines, 3, "header and one row per person")
-eq(lines[1]:find("Blur", 1, true) < lines[1]:find("Armor", 1, true), true, "watched columns first")
-eq(lines[2]:match("^Hagrat%s+%-%s+~30s") ~= nil, true, "time left (an estimate while on) and - for a missing cell")
-eq(lines[3]:find("on", 1, true) ~= nil, true, "on without a time")
+eq(#lines, 4, "header and one row per protection (b watched, then a and c)")
+eq(lines[1]:match("Hagrat%s+Bob") ~= nil, true, "one column per person, full names")
+eq(lines[2]:match("^Blur ") ~= nil, true, "watched rows first, full label")
+eq(lines[3]:match("^Armor%s+~30s%s+%-") ~= nil, true, "time left (an estimate) and - for a missing cell")
+eq(lines[4]:find("on", 1, true) ~= nil, true, "on without a time")
 eq(timed, true, "a time in the grid")
+local long = { x1 = { label = "Minor physical resistance" }, x2 = { label = "Minor poison resistance" } }
+lines = M.grid({ { name = "Bob", recs = { x1 = { state = "on" }, x2 = { state = "on" } } } }, long, {}, now)
+eq(lines[2]:find("Minor physical resistance", 1, true) ~= nil and lines[3]:find("Minor poison resistance", 1, true) ~= nil,
+   true, "long labels are not cut, so similar ones stay apart")
 lines = M.grid({ { name = "Bob", recs = {} } }, defs, {}, now)
 eq(lines[#lines], "no protections", "empty grid")
 

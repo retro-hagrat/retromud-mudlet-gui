@@ -188,7 +188,7 @@ You choose the tiles and their order with qol commands:
 
 The tiles show the first 8 protections of the watch list, in the same place on every row, so you can read down a column. With an empty watch list, each row shows the first 8 protections that are on, debuffs first, then the ones that end soonest. Your own row needs your name in qol: type `prot name <your name>`.
 
-Click the header of the party panel to open the grid. The grid has a row for each person and a column for each protection. A cell shows the time left, `on` if there is no time, or `-`. Click the header again to close it.
+Click the header of the party panel to open the grid. The grid has a row for each protection, with its full name, and a column for each person. A cell shows the time left, `on` if there is no time, or `-`. Click the header again to close it.
 
 To turn the tiles off, type `rgui tiles off`. To turn them on again, type `rgui tiles on`. Mudlet saves the setting.
 

@@ -119,8 +119,10 @@ name (section 5.2). Until qol knows the name, the player's row shows no tiles.
 ### 4.3 Grid
 
 PROT-020. Clicking the party panel's header opens the grid, and clicking it again closes it. The grid has one
-row per person in the party and one column per protection that someone in the party has now, or that is
-watched. Each cell shows the time left, "on" when there is no time, or "-".
+row per protection that someone in the party has now, or that is watched (watched first), with its full
+label, and one column per person in the party. Labels are never cut, so similar protections ("Minor physical
+resistance", "Minor poison resistance") stay apart. Each cell shows the time left, "on" when there is no
+time, or "-".
 
 PROT-021. The grid is a GUI window in the layout. It is not printed to the main window.
 
@@ -201,7 +203,7 @@ PROT-061. Uninstalling the GUI removes every tile element and handler (the GUI's
 5. While qol does not know the player's name (`me()` returns nil, or a contract-1 qol has no `me()`), no
    row can be told apart as the player's. So a row with no records shows no tiles, not "missing" tiles,
    on every row: this keeps PROT-017 and gives up PROT-012's "missing" tiles on those rows until the name
-   is set. The grid still has a row for every person, with "-" cells (PROT-020) (2026-12-10).
+   is set. The grid still has a column for every person, with "-" cells (PROT-020) (2026-12-10).
 
 ## 9. Later
 

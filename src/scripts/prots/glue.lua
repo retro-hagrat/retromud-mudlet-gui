@@ -191,7 +191,7 @@ local function toggleGrid()
     end
     local ok, err = pcall(function()
         st.grid = Adjustable.Container:new({
-            name = PREFIX .. "grid", x = "25%", y = "20%", width = 520, height = 220,
+            name = PREFIX .. "grid", x = "25%", y = "20%", width = 640, height = 300,
             titleText = "Protections", autoSave = false, autoLoad = false,
         })
         for _, part in ipairs({ "minimizeLabel", "exitLabel" }) do

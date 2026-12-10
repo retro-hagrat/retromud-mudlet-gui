@@ -166,24 +166,27 @@ function M.grid(people, defs, watch, now)
     table.sort(restList, function(a, b) return (info(defs, a)) < (info(defs, b)) end)
     for _, id in ipairs(restList) do add(id) end
 
-    local nameW = 4
-    for _, p in ipairs(people) do nameW = math.max(nameW, #p.name) end
-    local head = { ("%-" .. nameW .. "s"):format("") }
-    for _, id in ipairs(cols) do head[#head + 1] = ("%-7s"):format(((info(defs, id)):sub(1, 7))) end
+    -- one row per protection with its full label, one column per person (names are short; labels are not)
+    local labelW = 4
+    for _, id in ipairs(cols) do labelW = math.max(labelW, #(info(defs, id))) end
+    local widths = {}
+    for i, person in ipairs(people) do widths[i] = math.max(6, #person.name) end
+    local head = { ("%-" .. labelW .. "s"):format("") }
+    for i, person in ipairs(people) do head[#head + 1] = ("%-" .. widths[i] .. "s"):format(person.name) end
     local lines, timed = { table.concat(head, " ") }, false
-    for _, p in ipairs(people) do
-        local cells = { ("%-" .. nameW .. "s"):format(p.name) }
-        for _, id in ipairs(cols) do
-            local rec, cell = p.recs and p.recs[id], "-"
+    for _, id in ipairs(cols) do
+        local cells = { ("%-" .. labelW .. "s"):format((info(defs, id))) }
+        for i, person in ipairs(people) do
+            local rec, cell = person.recs and person.recs[id], "-"
             if type(rec) == "table" and stateOf(rec) then
                 if rec.endsAt then
                     timed = true
-                    cell = (M.estimate(rec, p.isSelf) and "~" or "") .. M.fmt(rec.endsAt - now)
+                    cell = (M.estimate(rec, person.isSelf) and "~" or "") .. M.fmt(rec.endsAt - now)
                 else
                     cell = "on"
                 end
             end
-            cells[#cells + 1] = ("%-7s"):format(cell)
+            cells[#cells + 1] = ("%-" .. widths[i] .. "s"):format(cell)
         end
         lines[#lines + 1] = table.concat(cells, " ")
     end

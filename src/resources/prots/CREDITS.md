@@ -12,7 +12,7 @@ These icons are not covered by the MIT licence of retromud-gui (see [LICENSE.md]
 
 | Author | Icons | Licence |
 |---|---|---|
-| [Lorc](http://lorcblog.blogspot.com) | 136 | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| [Lorc](http://lorcblog.blogspot.com) | 135 | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | [Delapouite](https://delapouite.com) | 61 | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | Skoll | 8 | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | [Sbed](http://opengameart.org/content/95-game-icons) | 2 | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
@@ -224,7 +224,6 @@ These icons are not covered by the MIT licence of retromud-gui (see [LICENSE.md]
 | `summon_inner_strength.png` | [Biceps](https://game-icons.net/1x1/delapouite/biceps.html) | Delapouite | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | `telekinetic_barrier.png` | [Bubble field](https://game-icons.net/1x1/lorc/bubble-field.html) | Lorc | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | `thin_blood.png` | [Droplets](https://game-icons.net/1x1/lorc/droplets.html) | Lorc | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
-| `thin_blood_lf.png` | [Drop](https://game-icons.net/1x1/lorc/drop.html) | Lorc | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | `thumb_of_knowledge.png` | [Spyglass](https://game-icons.net/1x1/lorc/spyglass.html) | Lorc | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | `transvection.png` | [Witch flight](https://game-icons.net/1x1/lorc/witch-flight.html) | Lorc | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | `true_sight.png` | [Sunbeams](https://game-icons.net/1x1/lorc/sunbeams.html) | Lorc | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
