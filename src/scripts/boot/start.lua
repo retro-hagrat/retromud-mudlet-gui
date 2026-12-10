@@ -34,6 +34,7 @@ local HELP = {
     { "rgui theme <name>", "switch theme" },
     { "rgui theme reload", "read your theme files again" },
     { "rgui layout <mode>", "wide, compact or auto" },
+    { "rgui tiles on|off", "protection tiles on the party panel (needs retromud-qol)" },
 }
 function rmgui.boot.help()
     local lines = { "<cyan>[rmgui]<reset> RetroMUD GUI" }
@@ -61,6 +62,7 @@ rmgui.core.register("boot", {
         aliasIds[2] = env.alias("^rgui layout(.*)$", function() run(rmgui.layout.command, matches[2]) end)
         aliasIds[3] = env.alias("^rgui$", function() rmgui.boot.help() end)
         aliasIds[4] = env.alias("^rgui help$", function() rmgui.boot.help() end)
+        aliasIds[5] = env.alias("^rgui tiles(.*)$", function() run(rmgui.prots.command, matches[2]) end)
         rmgui.theme.apply(env.settings.theme, env, env.settings)
     end,
     teardown = function()

@@ -61,6 +61,7 @@ The package adds these commands. Type them in the Mudlet command line.
 | `rgui theme <name>` | Switches to a theme. |
 | `rgui theme reload` | Reads your theme files again and applies the active theme. |
 | `rgui layout wide\|compact\|auto` | Chooses the layout of the screen. |
+| `rgui tiles on\|off` | Turns the protection tiles on the party panel on or off. |
 
 ## Themes
 
@@ -161,10 +162,50 @@ The panel under your own HP, SP and EP bars shows the name and the bars of each 
 
 To fill the panel, type `pssa`. The panel shows the last output of `pssa`. To refresh it, type `pssa` again. You can also put `pssa` on a Mudlet trigger for combat. Your own bars update from your prompt.
 
+## Protection tiles
+
+The party panel can show which protections each party member has. A protection is a spell or skill that guards a person, for example `stoneskin`. This needs the [retromud-qol](../retromud-mudlet-qol) package. The GUI works without it: with no qol, the party panel looks as before. You can install or remove qol at any time, also while Mudlet runs.
+
+With qol, each person in the party panel gets one line: the name, three thin HP, SP and EP bars, and a row of small tiles, one for each protection. Hover over a thin bar to see its numbers. Six people fit in the panel. Each tile shows an icon. The colour of the tile tells you the state:
+
+| Colour | Meaning |
+|---|---|
+| the theme's good colour (green in most themes) | The protection is on. |
+| the theme's warn colour, with a number | The protection ends soon. The number is the seconds left. |
+| a dark tile with a danger (red) outline | The protection should have ended, but the game did not say so yet. |
+| dim | A protection that you watch is not on. |
+| pink or magenta | A debuff: a bad effect on that person. |
+
+Move the mouse over a tile to see the name of the protection, its state and the time left. A time with `~` is an estimate.
+
+A row shows at most 8 tiles. After them, a `+N` tile gives the number of other protections that are on. Move the mouse over it to see the list. A second count tile, in the debuff colour, gives the number of debuffs that are on and not shown.
+
+You choose the tiles and their order with qol commands:
+
+    prot watch <name>         add a protection to your watch list
+    prot watch <name> <n>     move it to place n
+    prot unwatch <name>       remove it from the list
+
+The tiles show the first 8 protections of the watch list, in the same place on every row, so you can read down a column. With an empty watch list, each row shows the first 8 protections that are on, debuffs first, then the ones that end soonest. Your own row needs your name in qol: type `prot name <your name>`.
+
+Click the header of the party panel to open the grid. The grid has a row for each person and a column for each protection. A cell shows the time left, `on` if there is no time, or `-`. Click the header again to close it.
+
+To turn the tiles off, type `rgui tiles off`. To turn them on again, type `rgui tiles on`. Mudlet saves the setting.
+
 ## World transport
 
 The world transport aliases (`wt`) moved to the `retromud-qol` package in GUI 0.0.8.
 
 ## License
 
-[MIT](LICENSE). The pixel art in `src/resources/themes/` was generated with Runware for this project.
+The code of this package is licensed under the [MIT licence](LICENSE). The pixel art in `src/resources/themes/`
+was generated with Runware for this project.
+
+The MIT licence does **not** cover the protection tile icons in `src/resources/prots/`. They are third-party
+works from [game-icons.net](https://game-icons.net/): icons made by Carl Olsen, Delapouite, Lorc, Rihlsul, Sbed,
+SeregaCthtuf, Skoll and Willdabeast are licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/),
+and the icon made by Zeromancer is in the public domain under
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). We converted them from SVG to 32 x 32 px PNG.
+[src/resources/prots/CREDITS.md](src/resources/prots/CREDITS.md) gives the title, author, source and licence of
+each icon, and [src/resources/prots/LICENSE.md](src/resources/prots/LICENSE.md) states their licence. The authors
+do not endorse this package.

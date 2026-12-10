@@ -23,6 +23,10 @@
     "isFolder": "yes",
     "isActive": "yes"
   },
+  {"name": "prots",
+    "isFolder": "yes",
+    "isActive": "yes"
+  },
   {"name": "chat",
     "isFolder": "yes",
     "isActive": "yes"

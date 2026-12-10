@@ -99,6 +99,29 @@ problemsMention(T.contrastProblems(weakGauge), "hp on surface", "weak gauge colo
 local fine = T.resolve("welstar", { colors = { accent = { 20, 40, 160 } } })
 eq(#T.contrastProblems(fine), 0, "valid override passes contrast")
 
+---------------------------------------------------------------- debuff colour (PROT-011)
+local function hue(c)
+    local mx, mn = math.max(c[1], c[2], c[3]), math.min(c[1], c[2], c[3])
+    local d = mx - mn
+    if d == 0 then return 0 end
+    local h
+    if mx == c[1] then h = ((c[2] - c[3]) / d) % 6 elseif mx == c[2] then h = (c[3] - c[1]) / d + 2 else h = (c[1] - c[2]) / d + 4 end
+    return h * 60
+end
+for _, n in ipairs(NAMES) do
+    local c = T.presets[n].colors
+    eq(type(c.debuff), "table", "preset has a debuff colour: " .. n)
+    local dh = math.abs(hue(c.debuff) - hue(c.danger))
+    eq(math.min(dh, 360 - dh) >= 30, true, "debuff hue is far from danger: " .. n)
+    eq(T.contrast(c.debuff, { 255, 255, 255 }) >= 3, true, "white icons read on debuff: " .. n)
+end
+problemsMention(T.contrastProblems(T.resolve("perdow", { colors = { debuff = { 20, 20, 24 } } })), "debuff on surface", "weak debuff is reported")
+theme, problems = T.resolve("crypt", { colors = { accent = { 200, 70, 90 } } })
+eq(theme.colors.debuff[1], T.presets.crypt.colors.debuff[1], "override without debuff keeps the preset debuff")
+eq(#problems, 0, "override without debuff: no problems")
+theme, problems = T.resolve("crypt", { colors = { debuff = { 180, 60, 190 } } })
+eq(theme.colors.debuff[3], 190, "override can set debuff"); eq(#problems, 0, "debuff override: no problems")
+
 ---------------------------------------------------------------- merge (THEME-010)
 local theme, problems = T.resolve("sosel")
 eq(#problems, 0, "no override: no problems")

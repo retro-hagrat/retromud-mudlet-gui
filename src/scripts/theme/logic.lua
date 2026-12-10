@@ -78,7 +78,7 @@ function T.contrastProblems(theme)
     end
     check(c.accent, c.surface, "accent on surface", 3)
     check(c.accent, c.surfaceAlt, "accent on surfaceAlt", 3)
-    for _, k in ipairs({ "good", "warn", "danger", "hp", "sp", "ep" }) do check(c[k], c.surface, k .. " on surface", 3) end
+    for _, k in ipairs({ "good", "warn", "danger", "debuff", "hp", "sp", "ep" }) do check(c[k], c.surface, k .. " on surface", 3) end
     check(c.map.exits, c.map.background, "map exits on map background", 3)
     return bad
 end

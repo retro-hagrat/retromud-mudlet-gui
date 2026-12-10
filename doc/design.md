@@ -23,7 +23,7 @@ Status: draft, 2026-11-14. The mapper side of the contract is partly built. Item
 
 The user installs both. The GUI lists `retromud` in `dependencies`. The GUI must still work when the mapper is missing. In that case, the status bar says that the mapper is not installed.
 
-The packages share no code and call no functions of each other. They talk only through events and through one named container.
+The packages share no code and call no functions of each other. They talk only through events and through one named container. The one exception is a versioned, read-only interface, checked by its contract number before use: the GUI reads `retromud-qol`'s protections that way (`doc/spec/protections.md`), because events alone cannot give the state at start.
 
 ## The map pane belongs to the mapper
 

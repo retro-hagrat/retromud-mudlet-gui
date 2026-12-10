@@ -10,6 +10,7 @@ function S.defaults()
         cmdlineTheming = false,
         layout = { mode = "auto" },
         ui = { hintShown = false },
+        prots = { tiles = true }, -- protection tiles on the party panel (doc/spec/protections.md PROT-050)
         custom = {}, -- the player's buttons, see custom/logic.lua; each entry is checked there
         chat = {
             maxLines = 2000,
@@ -36,6 +37,7 @@ local checks = {
     fontSize = { function(v) return isNum(v) and v % 1 == 0 and v >= 6 and v <= 24 end, "an integer from 6 to 24" },
     hintShown = { function(v) return type(v) == "boolean" end, "a boolean" },
     keep = { function(v) return type(v) == "boolean" end, "a boolean" },
+    tiles = { function(v) return type(v) == "boolean" end, "a boolean" },
 }
 
 local function sortedKeys(t)
@@ -83,7 +85,7 @@ local function mergeRaw(saved)
     local top = { theme = "theme", mapTheming = "mapTheming", cmdlineTheming = "cmdlineTheming" }
     local flat = {}
     for k, v in pairs(saved) do
-        if k ~= "layout" and k ~= "chat" and k ~= "ui" and k ~= "custom" and k ~= "version" then flat[k] = v end
+        if k ~= "layout" and k ~= "chat" and k ~= "ui" and k ~= "custom" and k ~= "version" and k ~= "prots" then flat[k] = v end
     end
     overlay(flat, out, top, "", problems)
     section(saved, "layout", function(t)
@@ -91,6 +93,9 @@ local function mergeRaw(saved)
     end, problems)
     section(saved, "ui", function(t)
         overlay(t, out.ui, { hintShown = "hintShown" }, "ui.", problems)
+    end, problems)
+    section(saved, "prots", function(t)
+        overlay(t, out.prots, { tiles = "tiles" }, "prots.", problems)
     end, problems)
     section(saved, "custom", function(t) out.custom = t end, problems)
     section(saved, "chat", function(t)
