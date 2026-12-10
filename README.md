@@ -4,7 +4,7 @@ This package adds a graphical interface to Mudlet for [RetroMUD](https://www.ret
 
 ![The Wood theme: chat window, live map of the Tsoda Pools, status bars and buttons](doc/images/wood-theme.png)
 
-The package works with [retromud-mudlet-mapper](../retromud-mudlet-mapper) but does not need it. The two packages talk through events (`rmap.onRoom`, `rmap.onMoved`, `rmap.onState`, `rmap.onMapping`, `rmap.onUiReady`) and through `rmap.api`. Mapper 0.0.26 or newer provides all of them.
+The package works with [retromud-mudlet-mapper](https://github.com/retro-hagrat/retromud-mudlet-mapper) but does not need it. The two packages talk through events (`rmap.onRoom`, `rmap.onMoved`, `rmap.onState`, `rmap.onMapping`, `rmap.onUiReady`) and through `rmap.api`. Mapper 0.0.26 or newer provides all of them.
 
 ## Install
 
@@ -164,7 +164,7 @@ To fill the panel, type `pssa`. The panel shows the last output of `pssa`. To re
 
 ## Protection tiles
 
-The party panel can show which protections each party member has. A protection is a spell or skill that guards a person, for example `stoneskin`. This needs the [retromud-qol](../retromud-mudlet-qol) package. The GUI works without it: with no qol, the party panel looks as before. You can install or remove qol at any time, also while Mudlet runs.
+The party panel can show which protections each party member has. A protection is a spell or skill that guards a person, for example `stoneskin`. This needs the [retromud-qol](https://github.com/retro-hagrat/retromud-qol) package. The GUI works without it: with no qol, the party panel looks as before. You can install or remove qol at any time, also while Mudlet runs.
 
 With qol, each person in the party panel gets one line: the name, three thin HP, SP and EP bars, and a row of small tiles, one for each protection. Hover over a thin bar to see its numbers. Six people fit in the panel. Each tile shows an icon. The colour of the tile tells you the state:
 
@@ -188,9 +188,18 @@ You choose the tiles and their order with qol commands:
 
 The tiles show the first 8 protections of the watch list, in the same place on every row, so you can read down a column. With an empty watch list, each row shows the first 8 protections that are on, debuffs first, then the ones that end soonest. Your own row needs your name in qol: type `prot name <your name>`.
 
-Click the header of the party panel to open the grid. The grid has a row for each protection, with its full name, and a column for each person. A cell shows the time left, `on` if there is no time, or `-`. Click the header again to close it.
-
 To turn the tiles off, type `rgui tiles off`. To turn them on again, type `rgui tiles on`. Mudlet saves the setting.
+
+### The protection grid
+
+The grid shows every protection of every party member in one window, with full names.
+
+- To open the grid, click the word **Party** at the top of the party panel.
+- To close the grid, click **Party** again. The window has no close button of its own.
+- To move the grid, drag its title bar ("Protections"). To change its size, drag an edge or a corner.
+
+The grid has a row for each protection: first the protections on your watch list, then the others that someone has now. It has a column for each person in the party. A cell shows the time left, `on` if the protection is on but has no time, or `-` if that person does not have it. A time with `~` is an estimate. The times count down while the grid is open.
+
 
 ## World transport
 
