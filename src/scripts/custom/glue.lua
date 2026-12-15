@@ -1,4 +1,4 @@
--- custom/glue: twelve player buttons (3 rows of 4) in the "custom" layout slot under the chat.
+-- custom/glue: player buttons (4 per row, 3 rows by default, up to 12 rows) in the "custom" layout slot under the chat.
 -- A click sends the command with expandAlias: a matching Mudlet alias runs, else the text goes to the game.
 -- A right click (or a click on an empty button) opens a small editor over the pane.
 rmgui = rmgui or {}
@@ -74,7 +74,11 @@ local function draw(n)
     end)
 end
 
-local function drawAll() for n = 1, C.COUNT do draw(n) end end
+local function rows()
+    return C.parseRows(st.env and type(st.env.settings) == "table" and st.env.settings.customRows) or C.DEFAULT_ROWS
+end
+
+local function drawAll() for n in pairs(st.labels) do draw(n) end end
 
 ---------------------------------------------------------------- the editor
 local function closeEditor()
@@ -158,14 +162,16 @@ end
 local function build()
     local ok, slot = pcall(function() return rmgui.layout and rmgui.layout.get("custom") end)
     if not ok or not slot then return end
-    if st.slot == slot and next(st.labels) then return end
+    local nrows = rows()
+    if st.slot == slot and st.builtRows == nrows and next(st.labels) then return end
     closeEditor()
     for _, l in pairs(st.labels) do del(l) end
-    st.labels, st.slot = {}, slot
-    for n = 1, C.COUNT do
+    st.labels, st.slot, st.builtRows = {}, slot, nrows
+    local stride = 100 / nrows
+    for n = 1, nrows * C.COLS do
         local row, col = math.floor((n - 1) / C.COLS), (n - 1) % C.COLS
         local made, l = pcall(Geyser.Label.new, Geyser.Label, {
-            name = PREFIX .. "button." .. n, x = (col * 25.2) .. "%", y = (row * 34) .. "%", width = "24.4%", height = "32%",
+            name = PREFIX .. "button." .. n, x = (col * 25.2) .. "%", y = (row * stride) .. "%", width = "24.4%", height = (stride * 0.94) .. "%",
         }, slot)
         if made and l then
             st.labels[n] = l
@@ -189,6 +195,24 @@ function C.init(env)
     local ok, id = pcall(env.registerEvent, "rmgui.onLayout", function() build() end)
     if ok and id then st.ids[#st.ids + 1] = id end
     build()
+end
+
+-- `rgui buttons [rows <3-12>]`. Returns ok, wantSave like the other rgui commands.
+function C.command(argString, env, settings)
+    local arg = tostring(argString or ""):match("^%s*(.-)%s*$"):lower()
+    local function out(msg, level) if type(env) == "table" then pcall(env.say, msg, level) end end
+    local function status() return rows() .. " rows, " .. rows() * C.COLS .. " buttons" end
+    if arg == "" then out("custom buttons: " .. status() .. " (rgui buttons rows <" .. C.MIN_ROWS .. "-" .. C.MAX_ROWS .. ">)") return false, false end
+    local n = C.parseRows(arg:match("^rows%s+(%S+)$"))
+    if not n or type(settings) ~= "table" then
+        out("usage: rgui buttons rows <" .. C.MIN_ROWS .. "-" .. C.MAX_ROWS .. "> (now " .. status() .. ")")
+        return false, false
+    end
+    settings.customRows = n
+    if rmgui.layout and rmgui.layout.apply then pcall(rmgui.layout.apply) end -- resizes the pane, then onLayout rebuilds
+    build() -- no-op when onLayout already did it
+    out("custom buttons: " .. status() .. "; buttons in hidden rows keep their settings", "ok")
+    return true, true
 end
 
 function C.teardown()

@@ -120,6 +120,34 @@ F.fire("rmgui.onLayout", { layout = "wide" })
 eq(count_("rmgui.custom.button."), 12, "rebuilt in the replaced slot"); eq(B(2).parent, slot, "new parent")
 eq(B(2).text, "look", "state survives a rebuild")
 
+---------------------------------------------------------------- rows: more buttons, nothing thrown away
+do
+    local saved = {}
+    for n = 1, 20 do saved[#saved + 1] = { slot = n, label = "b" .. n, command = "c" .. n } end
+    env = world({ saved = saved }); rmgui.custom.init(env); theme()
+    eq(count_("rmgui.custom.button."), 12, "default: 12 buttons shown")
+    local ok, save = rmgui.custom.command("rows 5", env, env.settings)
+    eq(ok and save, true, "rows 5 accepted and saved"); eq(env.settings.customRows, 5, "rows stored")
+    eq(count_("rmgui.custom.button."), 20, "5 rows = 20 buttons"); eq(B(20).text, "b20", "button 20 shows the saved label")
+    rmgui.custom.command("rows 3", env, env.settings)
+    eq(count_("rmgui.custom.button."), 12, "back to 12 buttons")
+    B(2):fireRightClick(); E("name"):print("edited"); E("command"):print("look"); E("save"):fireClick()
+    eq(#env.settings.custom, 20, "saving with hidden rows keeps all 20 entries")
+    rmgui.custom.command("rows 5", env, env.settings)
+    eq(B(20).text, "b20", "button 20 is back after growing again"); eq(env.settings.custom[20].command, "c20", "its command is untouched")
+    eq(B(2).text, "edited", "the edit made while shrunk is kept")
+    for n = 1, 20 do
+        eq(B(n):get_y() + B(n):get_height() <= 108.01, true, "button " .. n .. " inside the slot at 5 rows")
+    end
+    rmgui.custom.command("rows 12", env, env.settings); eq(count_("rmgui.custom.button."), 48, "12 rows = 48 buttons")
+    local before = env.settings.customRows
+    for _, bad in ipairs({ "rows 2", "rows 13", "rows x", "rows", "banana" }) do
+        eq(rmgui.custom.command(bad, env, env.settings), false, "refused: " .. bad)
+    end
+    eq(env.settings.customRows, before, "refused commands change nothing")
+    eq(rmgui.custom.command("", env, env.settings), false, "no argument only reports")
+end
+
 ---------------------------------------------------------------- failures
 F.failOn = { ["Label:echo"] = true }
 eq(pcall(theme), true, "failing echo does not raise")

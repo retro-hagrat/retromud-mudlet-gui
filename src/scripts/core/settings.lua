@@ -11,6 +11,7 @@ function S.defaults()
         layout = { mode = "auto" },
         ui = { hintShown = false },
         prots = { tiles = true }, -- protection tiles on the party panel (doc/spec/protections.md PROT-050)
+        customRows = 3, -- rows of 4 player buttons shown; the saved buttons are kept whatever this is
         custom = {}, -- the player's buttons, see custom/logic.lua; each entry is checked there
         chat = {
             maxLines = 2000,
@@ -37,6 +38,7 @@ local checks = {
     fontSize = { function(v) return isNum(v) and v % 1 == 0 and v >= 6 and v <= 24 end, "an integer from 6 to 24" },
     hintShown = { function(v) return type(v) == "boolean" end, "a boolean" },
     keep = { function(v) return type(v) == "boolean" end, "a boolean" },
+    customRows = { function(v) return isNum(v) and v % 1 == 0 and v >= 3 and v <= 12 end, "an integer from 3 to 12" },
     tiles = { function(v) return type(v) == "boolean" end, "a boolean" },
 }
 
@@ -82,7 +84,7 @@ local function mergeRaw(saved)
         problems[1] = "settings must be a table"
         return out, problems
     end
-    local top = { theme = "theme", mapTheming = "mapTheming", cmdlineTheming = "cmdlineTheming" }
+    local top = { theme = "theme", mapTheming = "mapTheming", cmdlineTheming = "cmdlineTheming", customRows = "customRows" }
     local flat = {}
     for k, v in pairs(saved) do
         if k ~= "layout" and k ~= "chat" and k ~= "ui" and k ~= "custom" and k ~= "version" and k ~= "prots" then flat[k] = v end

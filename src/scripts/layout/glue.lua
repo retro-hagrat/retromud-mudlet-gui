@@ -16,7 +16,7 @@ local BUTTONS_H = 72 -- panel height of the button row: the buttons inside are 4
 local PICKER_W = 144 -- right end of the status bar, reserved for the theme picker button
 local SLOTS = { "chat", "custom", "map", "vitals", "party", "buttons" }
 local LEFT = { chat = true, custom = true } -- slots that live in the left column
-local CUSTOM_H = 136 -- panel height of the player buttons: 3 rows of about 32 px inside the 16 px frame
+local CUSTOM_ROW_H = 40 -- height of one row of player buttons; the panel adds the 16 px frame (3 rows = 136)
 local SIDES = { "Top", "Right", "Bottom", "Left" }
 
 -- live state; emptied in place by teardown. Kept on rmgui so that running this file again (the player
@@ -103,6 +103,12 @@ local function setBorders(t, r, b, l)
     setBorderTop(t); setBorderRight(r); setBorderBottom(b); setBorderLeft(l)
 end
 
+local function customHeight()
+    local n = S.env and type(S.env.settings) == "table" and S.env.settings.customRows
+    n = (type(n) == "number" and n >= 3 and n <= 12) and math.floor(n) or 3
+    return FRAME + CUSTOM_ROW_H * n
+end
+
 local function layoutNow(r)
     local W, H = S.W, S.H
     local f, k = FRAME * scale(), scale()
@@ -124,7 +130,8 @@ local function layoutNow(r)
     place(S.leftBg, 0, 0, lw, ih)
     place(S.rightCol, W - r.right, r.top, r.right, colH)
     place(S.rightBg, 0, 0, rw, ih)
-    local custom = math.floor(CUSTOM_H * k)
+    -- many rows must not push the chat below its minimum: the buttons shrink instead
+    local custom = math.max(math.min(math.floor(customHeight() * k), ih - MIN_PANEL - GAP), 1)
     local chatH = math.max(MIN_PANEL, ih - custom - GAP)
     panel("chat", 0, lw, chatH)
     panel("custom", chatH + GAP, lw, custom) -- hugs the bottom of the column

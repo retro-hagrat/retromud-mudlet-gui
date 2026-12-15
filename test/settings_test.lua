@@ -289,5 +289,12 @@ if COVER then
     end
 end
 
+do
+    local d = rmgui.settings.defaults()
+    eq(d.customRows, 3, "default custom rows")
+    local m, p = rmgui.settings.merge({ customRows = 7 }); eq(m.customRows, 7, "valid custom rows kept"); eq(#p, 0, "no problem")
+    m, p = rmgui.settings.merge({ customRows = 2 }); eq(m.customRows, 3, "too few rows: default"); eq(#p, 1, "reported")
+    m = rmgui.settings.merge({ customRows = 13 }); eq(m.customRows, 3, "too many rows: default")
+end
 print(("%d checks, %d failed"):format(count, fails))
 os.exit(fails == 0 and 0 or 1)

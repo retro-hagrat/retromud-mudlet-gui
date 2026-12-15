@@ -42,7 +42,7 @@ The GUI works in a live Mudlet profile. It has these parts:
 
 `doc/design.md` describes the modules. `doc/spec/` has the specifications.
 
-Your own buttons: twelve buttons (3 rows of 4) sit under the chat. To set the name and the command of a button, right click it or click an empty one. A click on a button sends its command as if you typed it. If a Mudlet alias has that name, the alias runs. Otherwise the text goes to the game. Mudlet saves the buttons in `retromud-gui-settings.lua`.
+Your own buttons: twelve buttons (3 rows of 4) sit under the chat. To show more, type `rgui buttons rows <3-12>`: each row has 4 buttons, so you can have up to 48. The chat window gets shorter as the button area gets taller. If you lower the number of rows, the buttons in the hidden rows are not deleted. They come back when you raise the number again. To set the name and the command of a button, right click it or click an empty one. A click on a button sends its command as if you typed it. If a Mudlet alias has that name, the alias runs. Otherwise the text goes to the game. Mudlet saves the buttons in `retromud-gui-settings.lua`.
 
 Known limits:
 

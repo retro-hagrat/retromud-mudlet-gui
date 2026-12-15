@@ -8,7 +8,7 @@ local function eq(got, want, label)
     if got ~= want then fails = fails + 1 print(("FAIL %s\n   got:  %s\n   want: %s"):format(label, tostring(got), tostring(want))) end
 end
 
-eq(C.COUNT, 12, "twelve buttons"); eq(C.COLS, 4, "four columns")
+eq(C.MAX, 48, "forty-eight buttons stored"); eq(C.COLS, 4, "four columns")
 eq(C.clean("  heal  ", 12), "heal", "trimmed")
 eq(C.clean("a\nb\tc\r", 12), "a b c", "control characters become spaces")
 eq(C.clean("abcdefghijklmnop", 5), "abcde", "cut to max")
@@ -17,7 +17,8 @@ eq(C.clean("   ", 5), nil, "blank is nothing"); eq(C.clean(5, 5), nil, "not a st
 local slots, dropped = C.decode({
     { slot = 1, label = "heal", command = "cast heal" },
     { slot = 12, label = "x", command = "look" },
-    { slot = 13, label = "x", command = "look" },      -- out of range
+    { slot = 49, label = "x", command = "look" },      -- out of range
+    { slot = 48, label = "last", command = "look" },
     { slot = 0, label = "x", command = "look" },
     { slot = 1.5, label = "x", command = "look" },
     { slot = 2, label = "x" },                           -- no command
@@ -27,7 +28,7 @@ local slots, dropped = C.decode({
 })
 eq(slots[1].command, "cast heal", "slot 1 kept"); eq(slots[12].label, "x", "slot 12 kept")
 eq(slots[1].label, "heal", "the first entry for a slot wins")
-eq(slots[2], nil, "no command: dropped"); eq(slots[3], nil, "no label: dropped"); eq(slots[13], nil, "out of range")
+eq(slots[2], nil, "no command: dropped"); eq(slots[3], nil, "no label: dropped"); eq(slots[49], nil, "out of range"); eq(slots[48].label, "last", "slot 48 kept")
 eq(dropped, 9, "dropped entries are counted")
 local none, d0 = C.decode(nil); eq(next(none), nil, "nil list"); eq(d0, 0, "nothing dropped for nil")
 eq(next((C.decode("junk"))), nil, "string list")
@@ -43,8 +44,10 @@ eq(C.set(s, 4, "", "look"), true, "no name is fine"); eq(s[4].label, "look", "na
 eq(select(2, C.set(s, 5, "x", "")), "the command is empty", "name without command")
 eq(s[5], nil, "not stored")
 eq(C.set(s, 3, "", ""), true, "both empty clears"); eq(s[3], nil, "cleared")
-eq(select(2, C.set(s, 13, "a", "b")), "no such button", "out of range"); eq(C.set(s, 0, "a", "b"), false, "zero")
+eq(C.set(s, 20, "a", "b"), true, "slot 20 is valid"); eq(select(2, C.set(s, 49, "a", "b")), "no such button", "out of range"); eq(C.set(s, 0, "a", "b"), false, "zero")
 eq(C.set(s, "1", "a", "b"), false, "string slot"); eq(C.set(s, 1.5, "a", "b"), false, "fraction slot")
 C.set(s, 6, "n", ("x"):rep(500)); eq(#s[6].command, 200, "command cut to 200")
+eq(C.parseRows("5"), 5, "rows from text"); eq(C.parseRows(12), 12, "max rows"); eq(C.parseRows(3), 3, "min rows")
+eq(C.parseRows(2), nil, "below min"); eq(C.parseRows(13), nil, "above max"); eq(C.parseRows("x"), nil, "junk"); eq(C.parseRows(4.5), nil, "fraction"); eq(C.parseRows(nil), nil, "nil")
 print(("custom_logic: %d checks, %d failed"):format(count, fails))
 os.exit(fails == 0 and 0 or 1)
