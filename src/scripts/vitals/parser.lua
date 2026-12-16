@@ -63,6 +63,23 @@ function V.parse(line)
     end
 end
 
+-- The combat round line: "--- HP:842/950  SP:604/604  EP:335/335". Solo players get no prompt between rounds.
+function V.parseRound(line)
+    if type(line) ~= "string" then return nil end
+    local pos = line:match("^%-%-%- ()")
+    if not pos then return nil end
+    local r = {}
+    for _, k in ipairs({ "HP", "SP", "EP" }) do
+        local c, m, e = pair(line, pos, k)
+        if not c then return nil end
+        local low = k:lower()
+        r[low], r[low .. "Max"] = c, m
+        pos = line:match("^ *()", e)
+    end
+    if pos <= #line then return nil end
+    return r
+end
+
 function V.changed(old, new)
     if type(new) ~= "table" then return false end
     if type(old) ~= "table" then return true end

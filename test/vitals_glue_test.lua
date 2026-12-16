@@ -107,6 +107,11 @@ eq(gauge("hp").value, 100, "command glued after the prompt")
 F.feedLine("Hp: 100/296 Sp: 120/150 Ep: 80/90 Gold: 50 Exp: 700 >")
 eq(V.last.gold, 50, "gold kept"); eq(V.last.exp, 700, "exp kept")
 
+-- combat round line moves the bars and keeps gold and exp
+F.feedLine("--- HP:90/296  SP:120/150  EP:80/90")
+eq(gauge("hp").value, 90, "round line updates the bar")
+eq(V.last.gold, 50, "round keeps gold"); eq(V.last.exp, 700, "round keeps exp")
+
 -- junk ignored
 local before = V.last
 F.feedLine("Hp: banana"); F.feedLine("Chat: Bob says Hp: 5/5 Sp: 1/1 Ep: 1/1 >"); F.feedLine("")
@@ -126,7 +131,7 @@ for _, name in ipairs({ "welstar", "crypt" }) do
     eq(label("hp").textColor, T.textColor("panel", T.resolve(name)), name .. " number colour is the panel text colour")
     eq(label("hp").styleSheet:find("background-color: transparent", 1, true) ~= nil, true, name .. " number label is transparent")
 end
-eq(gauge("hp").text.text, "100/296", "values redrawn after a theme change")
+eq(gauge("hp").text.text, "90/296", "values redrawn after a theme change")
 
 -- teardown
 V.teardown(env)

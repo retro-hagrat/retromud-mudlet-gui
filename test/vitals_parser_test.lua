@@ -130,6 +130,16 @@ no(line(1, 1, -B - 1), "gold -1e9-1")
 no(line(("9"):rep(400), 5), "huge digits")
 no(("Hp: 1/1 Sp: 1/1 Ep: 1/1 Exp: %s >"):format(B + 1), "exp 1e9+1")
 
+---------------------------------------------------------------- combat round line
+local r = V.parseRound("--- HP:842/950  SP:604/604  EP:335/335")
+eq(r.hp, 842, "round hp"); eq(r.hpMax, 950, "round hpMax"); eq(r.sp, 604, "round sp"); eq(r.ep, 335, "round ep")
+eq(V.parseRound("--- HP:-3/950  SP:0/604  EP:1/335 ").hp, -3, "round negative, trailing space")
+for _, bad in ipairs({ "--- HP:1/2  SP:1/2", "--- HP:1/0  SP:1/2  EP:1/2", "--- HP:1/2  SP:1/2  EP:1/2 x",
+    "Bob says '--- HP:1/2  SP:1/2  EP:1/2'", " *** NEW ROUND *** ", "" }) do
+    eq(V.parseRound(bad), nil, "not a round line: " .. bad)
+end
+eq(V.parseRound(nil), nil, "round nil")
+
 ---------------------------------------------------------------- input not mutated
 local s = "Hp: 10/20 Sp: 5/9 Ep: 7/7 >"
 V.parse(s)

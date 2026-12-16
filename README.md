@@ -156,11 +156,41 @@ After you make the pictures, run `./build.sh` and install the new package in Mud
 
 Two small buttons, `-` and `+`, are at the bottom right of the chat window. Each tap changes the size of the chat text by 1, from 6 to 24. Mudlet saves the size.
 
+## Use your HP, SP and EP in your own scripts
+
+The GUI reads your prompt and the line at the start of each combat round (`--- HP:842/950  SP:604/604  EP:335/335`), and keeps the latest values in the table `rmgui.vitals.last`.
+
+| Field | Meaning |
+|---|---|
+| `hp`, `hpMax` | your HP and your maximum HP |
+| `sp`, `spMax` | your SP and your maximum SP |
+| `ep`, `epMax` | your EP and your maximum EP |
+| `gold`, `exp` | gold and experience. Each is `nil` when the latest prompt does not show it, for example the short `Hp: Sp: Ep:` prompt that comes while you heal. A combat round line keeps the last one. |
+
+All values are numbers. The table is `nil` until the GUI reads the first of these lines, so check for it before you use it:
+
+    local v = rmgui and rmgui.vitals and rmgui.vitals.last
+    if v then
+      echo(("HP is at %d of %d\n"):format(v.hp, v.hpMax))
+    end
+
+To run code when a value changes, handle the event `rmgui.onVitals`. Put this in a Mudlet script:
+
+    registerNamedEventHandler("me", "low hp warning", "rmgui.onVitals", function(_, v)
+      if v.hp < v.hpMax * 0.3 then
+        cecho("\n<red>Low HP!\n")
+      end
+    end)
+
+The first argument of the handler is the event name, and the second is the same table as `rmgui.vitals.last`. The event fires only when a line has a value that differs from the one before, so this example warns again on each change while your HP stays low.
+
+The GUI makes a new table on each change. Read `rmgui.vitals.last` each time, and do not keep your own copy of it. Do not write to the table.
+
 ## Party bars
 
 The panel under your own HP, SP and EP bars shows the name and the bars of each party member. It has room for 8 people.
 
-To fill the panel, type `pssa`. The panel shows the last output of `pssa`. To refresh it, type `pssa` again. You can also put `pssa` on a Mudlet trigger for combat. Your own bars update from your prompt.
+To fill the panel, type `pssa`. The panel shows the last output of `pssa`. To refresh it, type `pssa` again. You can also put `pssa` on a Mudlet trigger for combat. Your own bars update from your prompt and from the line at the start of each combat round.
 
 ## Protection tiles
 

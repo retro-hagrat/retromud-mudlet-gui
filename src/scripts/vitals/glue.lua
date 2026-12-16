@@ -1,4 +1,4 @@
--- vitals/glue: three gauges (hp, sp, ep) in the vitals panel, fed by the prompt line.
+-- vitals/glue: three gauges (hp, sp, ep) in the vitals panel, fed by the prompt and combat round lines.
 rmgui = rmgui or {}
 rmgui.vitals = rmgui.vitals or {}
 
@@ -85,8 +85,12 @@ local function build(env)
 end
 
 local function onLine(env, line)
-    if not V.isPromptLine(line) then return end
     local new = V.parse(line)
+    if not new then
+        new = V.parseRound(line)
+        -- the round line has no gold or exp: keep the ones from the last prompt
+        if new and V.last then new.gold, new.exp = V.last.gold, V.last.exp end
+    end
     if not new or not V.changed(V.last, new) then return end
     V.last = new
     drawAll()

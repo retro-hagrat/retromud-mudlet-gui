@@ -128,7 +128,7 @@ We read the mapper source on 2026-11-14. The commands `start`, `stop`, `where`, 
 
 1. The mapper finds the end of a prompt with `isPrompt()`. RetroMUD sends a GA/EOR signal after every prompt. The GUI uses the same method.
 2. The player can change the prompt format. The default form is `Hp: 10/20 Sp: 5/9 Ep: 7/7`. Seen in live output: `Hp: 10/20 Sp: 5/9 Ep: 7/7 Gold: 3 Exp: 40 >` and `Hp:10/20 Sp:5/9 Ep:7/7 Exp:40 >`. So a space after `Hp:` is optional, and the fields `Gold` and `Exp` are optional. The line ends with `>`.
-3. The vitals module reads the prompt line and raises `rmgui.onVitals`. It does not guess a maximum value when the prompt shows only the current value. It takes the maximum from the `score` screen.
+3. The vitals module reads the prompt line and the combat round line (`--- HP:842/950  SP:604/604  EP:335/335`) and raises `rmgui.onVitals`. It does not guess a maximum value when the prompt shows only the current value. It takes the maximum from the `score` screen.
 4. The parser rejects lines that look like chat, rejects impossible values, and ignores a line that it already handled.
 5. The parser is pure Lua, with no Geyser calls, so that we can test it offline.
 
