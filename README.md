@@ -203,7 +203,6 @@ With qol, each person in the party panel gets one line: the name, three thin HP,
 | the theme's good colour (green in most themes) | The protection is on. |
 | the theme's warn colour, with a number | The protection ends soon. The number is the seconds left. |
 | a dark tile with a danger (red) outline | The protection should have ended, but the game did not say so yet. |
-| dim | A protection that you watch is not on. |
 | pink or magenta | A debuff: a bad effect on that person. |
 
 Move the mouse over a tile to see the name of the protection, its state and the time left. A time with `~` is an estimate.
@@ -216,7 +215,7 @@ You choose the tiles and their order with qol commands:
     prot watch <name> <n>     move it to place n
     prot unwatch <name>       remove it from the list
 
-The tiles show the first 8 protections of the watch list, in the same place on every row, so you can read down a column. With an empty watch list, each row shows the first 8 protections that are on, debuffs first, then the ones that end soonest. Your own row needs your name in qol: type `prot name <your name>`.
+A row shows only protections that are on. The ones on your watch list come first, in the order of the list. Then come the others that are on: debuffs first, then the ones that end soonest. A watched protection that is not on has no tile. To see who lacks a protection, open the protection grid. Your own row needs your name in qol: type `prot name <your name>`.
 
 To turn the tiles off, type `rgui tiles off`. To turn them on again, type `rgui tiles on`. Mudlet saves the setting.
 

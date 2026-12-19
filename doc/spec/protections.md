@@ -86,20 +86,19 @@ PROT-011. A tile shows the protection's icon (4.4) on a background whose colour 
 | on | the theme's `good` colour |
 | falling | the theme's `warn` colour; the seconds left are drawn on the tile |
 | overdue | the theme's `danger` colour, as an outline |
-| missing (a watched protection that is not on) | dim, the theme's `surface` colour |
 | debuff, any state but off | the theme's `debuff` colour |
 
 Colours come from the GUI theme, so they follow theme changes. Every theme gets a new `debuff` colour (a
 magenta or pink that does not look like `danger`), so that a debuff never looks like an overdue buff.
 
-PROT-012. A strip shows at most 8 protection tiles. The player chooses which with qol's watch list, not with
-a GUI control: the strip shows the first 8 watched protections, in watch-list order, at the same position
-on every row, so that the player can read down a column. `prot watch <name> <n>` moves a protection to
-number n and `prot unwatch <name>` removes it (qol spec 55). Watched protections after the 8th are not
-shown.
+PROT-012. A strip shows at most 8 protection tiles, and only for protections that are on. A protection
+that is not on has no tile, so there are no "missing" tiles. The player orders them with qol's watch list,
+not with a GUI control: the watched protections that are on come first, in watch-list order. `prot watch
+<name> <n>` moves a protection to number n and `prot unwatch <name>` removes it (qol spec 55). A watched
+protection that is not on is skipped. The grid (PROT-020) still shows who lacks a protection.
 
-PROT-013. With an empty watch list, the strip shows the first 8 protections that are on, debuffs first,
-then the soonest to end first. No tile is "missing" in this mode.
+PROT-013. After the watched ones, the strip shows the other protections that are on, debuffs first, then
+the soonest to end first, up to 8 tiles in all. An empty watch list gives just this order.
 
 PROT-014. After the 8 tiles, one count tile "+N" gives the number of other protections that are on, and
 one count tile in the `debuff` colour gives the number of debuffs that are on and not shown (only when there
@@ -204,6 +203,10 @@ PROT-061. Uninstalling the GUI removes every tile element and handler (the GUI's
    row can be told apart as the player's. So a row with no records shows no tiles, not "missing" tiles,
    on every row: this keeps PROT-017 and gives up PROT-012's "missing" tiles on those rows until the name
    is set. The grid still has a column for every person, with "-" cells (PROT-020) (2026-12-10).
+6. A strip shows only protections that are on. Before, a watched protection that was not on got a dim
+   "missing" tile, which used up slots, so a protection that was on but not watched (Solidity, in a party
+   test) was folded into "+N". The watch list now only sets the order. Tiles no longer line up in columns
+   across rows (2026-12-19).
 
 ## 9. Later
 

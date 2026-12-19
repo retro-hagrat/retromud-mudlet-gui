@@ -70,10 +70,13 @@ eq(t[1].tip, "Armor: on, ~1m05s left", "estimate marked ~")
 
 -- overdue and missing with a watch list (PROT-011, 012)
 t = M.strip({ a = { state = "overdue", endsAt = 990 }, c = { state = "falling" } }, defs, { "b", "a", "c" }, now, 10, true)
-eq(ids(t), "b,a,c", "watch order")
-eq(t[1].state, "missing", "watched but not on"); eq(t[1].role, "surface", "missing is dim"); eq(t[1].tip, "Blur: not on", "missing tip")
-eq(t[2].role, "danger", "overdue is danger"); eq(t[2].left, 0, "overdue left is 0")
-eq(t[3].role, "debuff", "a falling debuff is debuff colour"); eq(t[3].text, nil, "no seconds without an end")
+eq(ids(t), "a,c", "watch order; b is watched but not on, so it has no tile")
+eq(t[1].role, "danger", "overdue is danger"); eq(t[1].left, 0, "overdue left is 0")
+eq(t[2].role, "debuff", "a falling debuff is debuff colour"); eq(t[2].text, nil, "no seconds without an end")
+
+-- watched protections that are on come first, then the other ones that are on
+t = M.strip({ a = { state = "on" }, b = { state = "on" }, c = { state = "on" } }, defs, { "c" }, now, 10, true)
+eq(ids(t), "c,a,b", "watched first, then the rest, and nothing is folded into +N")
 
 -- at most 8, then +N and debuff count (PROT-012, 014)
 local all = {}
@@ -88,9 +91,9 @@ eq(plus, nil, "no hidden buff, no +N")
 eq(deb.text, "+3", "hidden debuffs counted"); eq(deb.tip, "Curse, Poison, Weak", "debuff count hover lists them")
 eq(deb.role, "debuff", "debuff count in debuff colour")
 
-local only = { a = { state = "on" }, b = { state = "on" } }
-t = M.strip(only, defs, { "a" }, now, 10, true)
-eq(ids(t), "a,+1", "+N for a buff not watched"); eq(t[2].tip, "Blur", "+N hover")
+local only = { a = { state = "on" }, b = { state = "on" }, d = { state = "on" } }
+t = M.strip(only, defs, { "a" }, now, 2, true)
+eq(ids(t), "a,+2", "+N for the buffs that do not fit"); eq(t[2].tip, "Blur, Dodge", "+N hover")
 eq(t[2].role, "surface", "+N plain")
 
 -- too narrow: fewer tiles, the rest go into the count (PROT-014)

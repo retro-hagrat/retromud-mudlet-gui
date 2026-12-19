@@ -127,13 +127,13 @@ eq(#F.timers, 1, "ticker re-armed")
 Q.watchList = { "stone_skin" }
 F.fire("rmqol.onProtWatch", Q.watchList)
 eq(tile(1, 1), nil, "no false 'not on' tiles on the player's row while the name is unknown (PROT-017)")
-eq(tile(2, 1).tooltip, "Stone Skin: not on", "a row with records still shows its missing tiles")
+eq(tile(2, 1).tooltip, "Curse: on", "a watched protection that is not on gets no tile, only what is on shows")
 eq(tile(2, 1).textColor, "#ffffff", "tile text colour passed to echo, not Geyser's fgColor")
 -- a contract-1 qol without me() (qol spec 56): the name counts as unknown (PROT-017)
 local noMe = fakeQol(); noMe.prots.me = nil; rmqol = noMe
 F.fire("rmqol.onProtWatch", Q.watchList)
 eq(tile(1, 1), nil, "no false 'not on' tiles on the player's row without me()")
-eq(tile(2, 1).tooltip, "Stone Skin: not on", "other rows with records keep their missing tiles")
+eq(tile(2, 1).tooltip, "Curse: on", "other rows show only what is on")
 rmqol = fakeQol()
 Q.watchList = {}
 F.fire("rmqol.onProtWatch", Q.watchList)
@@ -165,11 +165,9 @@ eq(#F.timers, 0, "no ticker without seconds")
 Q.watchList = { "haste", "stone_skin" }
 Q.recs.self.stone_skin.state = "overdue"
 F.fire("rmqol.onProtWatch", Q.watchList)
-eq(tile(1, 1).tooltip, "Haste: not on", "watched and missing first")
-eq(tile(1, 2).styleSheet:find("border: 2px solid " .. rgb(th.danger), 1, true) ~= nil, true, "overdue is an outline")
-eq(tile(2, 1).tooltip, "Haste: not on", "same column on every row")
-eq(tile(2, 3).text, "+1", "debuff count after the tiles")
-eq(tile(2, 3).tooltip, "Curse", "count hover lists it")
+eq(tile(1, 1).tooltip, "Stone Skin: overdue, 8m18s left", "watched and on first; Haste is not on, so no tile")
+eq(tile(1, 1).styleSheet:find("border: 2px solid " .. rgb(th.danger), 1, true) ~= nil, true, "overdue is an outline")
+eq(tile(2, 1).tooltip, "Curse: on", "a row shows only what is on")
 
 -- grid (PROT-020, 021)
 F.objects["rmgui.party.header"]:fireClick()
@@ -189,8 +187,8 @@ eq(gridColour[1] == wel.surface[1] and gridColour[3] == wel.surface[3], true, "g
 local want = ("<%d,%d,%d:"):format(wel.text[1], wel.text[2], wel.text[3])
 eq(dechoed[#dechoed]:sub(1, #want), want, "grid text in the theme's text colour")
 eq(tile(1, 1).styleSheet:find("background-color: " .. rgb(wel.surface), 1, true), nil,
-    "missing tile not on the near-white surface in a light theme")
-eq(tile(1, 2).styleSheet:find("background-color: transparent", 1, true), nil, "overdue tile not transparent")
+    "dim (overdue) tile not on the near-white surface in a light theme")
+eq(tile(1, 1).styleSheet:find("background-color: transparent", 1, true), nil, "overdue tile not transparent")
 decho = realDecho
 rmgui.theme.apply("wood", env, {})
 -- one grid row per person, even with no records while the name is unknown (PROT-020)

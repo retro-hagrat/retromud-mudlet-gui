@@ -108,14 +108,16 @@ end
 -- role, text, code, tip; count tiles have count = true) and whether any tile shows seconds.
 function M.strip(recs, defs, watch, now, slots, isSelf)
     recs = type(recs) == "table" and recs or {}
-    local cand = {}
-    if type(watch) == "table" and #watch > 0 then
-        for i = 1, math.min(#watch, M.TILES) do cand[i] = watch[i] end
-    else
-        local on = sortedOn(recs, defs)
-        for i = 1, math.min(#on, M.TILES) do cand[i] = on[i] end
-    end
     local allOn = sortedOn(recs, defs)
+    -- only protections that are on get a tile: the watched ones first, in watch order, then the rest
+    local cand, picked = {}, {}
+    for _, id in ipairs(type(watch) == "table" and watch or {}) do
+        if type(recs[id]) == "table" and stateOf(recs[id]) and not picked[id] then picked[id] = true; cand[#cand + 1] = id end
+    end
+    for _, id in ipairs(allOn) do
+        if not picked[id] then picked[id] = true; cand[#cand + 1] = id end
+    end
+    for i = #cand, M.TILES + 1, -1 do cand[i] = nil end
     local k, buffs, debuffs = math.min(#cand, M.TILES), nil, nil
     while true do
         local shown = {}
