@@ -11,6 +11,8 @@ function S.defaults()
         layout = { mode = "auto" },
         ui = { hintShown = false },
         prots = { tiles = true }, -- protection tiles on the party panel (doc/spec/protections.md PROT-050)
+        mapTab = "map", -- tab of the map area: map or compass
+        killCommand = "kill monster", -- what the compass kill button sends
         customRows = 3, -- rows of 4 player buttons shown; the saved buttons are kept whatever this is
         custom = {}, -- the player's buttons, see custom/logic.lua; each entry is checked there
         chat = {
@@ -39,6 +41,8 @@ local checks = {
     hintShown = { function(v) return type(v) == "boolean" end, "a boolean" },
     keep = { function(v) return type(v) == "boolean" end, "a boolean" },
     customRows = { function(v) return isNum(v) and v % 1 == 0 and v >= 3 and v <= 12 end, "an integer from 3 to 12" },
+    mapTab = { function(v) return v == "map" or v == "compass" end, "map or compass" },
+    killCommand = { function(v) return type(v) == "string" and v ~= "" and #v <= 80 end, "a text of 1 to 80 characters" },
     tiles = { function(v) return type(v) == "boolean" end, "a boolean" },
 }
 
@@ -84,7 +88,7 @@ local function mergeRaw(saved)
         problems[1] = "settings must be a table"
         return out, problems
     end
-    local top = { theme = "theme", mapTheming = "mapTheming", cmdlineTheming = "cmdlineTheming", customRows = "customRows" }
+    local top = { theme = "theme", mapTheming = "mapTheming", cmdlineTheming = "cmdlineTheming", customRows = "customRows", mapTab = "mapTab", killCommand = "killCommand" }
     local flat = {}
     for k, v in pairs(saved) do
         if k ~= "layout" and k ~= "chat" and k ~= "ui" and k ~= "custom" and k ~= "version" and k ~= "prots" then flat[k] = v end

@@ -39,6 +39,10 @@
     "isFolder": "yes",
     "isActive": "yes"
   },
+  {"name": "maptabs",
+    "isFolder": "yes",
+    "isActive": "yes"
+  },
   {"name": "maphost",
     "isFolder": "yes",
     "isActive": "yes"

@@ -152,6 +152,12 @@ To test a new motif once, run `--motif "your text" --theme <theme> --dry-run`. R
 
 After you make the pictures, run `./build.sh` and install the new package in Mudlet. `doc/spec/theming.md` section 7a has more detail.
 
+## Map tabs
+
+The map area has two tabs at its top: Map and Compass. Click a tab to switch. Mudlet remembers the tab you used last.
+
+The Compass tab shows a compass rose, the eight compass words (north, northeast, east and so on), plus up and down. The words, the points of the rose and the up and down markers of the exits of your room are lit, and a line at the bottom left lists the exits. A click on a word walks that way, also when the word is dark. The red button at the bottom right sends `kill monster`. To send another command, set `killCommand` in `retromud-gui-settings.lua`, for example `killCommand = "kill orc"`.
+
 ## Chat font
 
 Two small buttons, `-` and `+`, are at the bottom right of the chat window. Each tap changes the size of the chat text by 1, from 6 to 24. Mudlet saves the size.

@@ -10,7 +10,7 @@ local prevEnv = M.env_
 if M.teardown then pcall(M.teardown) end
 local MAPPER, HOLDER = "rmgui.maphost.mapper", "rmgui.maphost.placeholder"
 -- rmap.onUiReady: the mapper just made its pane (installed after the GUI); adopt it at once, not on the next room
-local EVENTS = { "rmgui.onLayout", "rmap.onRoom", "rmap.onMoved", "rmap.onUiReady" }
+local EVENTS = { "rmgui.onLayout", "rmap.onRoom", "rmap.onMoved", "rmap.onUiReady", "rmgui.onMapTabs", "rmgui.onMapTab" }
 
 local env, ids, ctx, adopted, mapper, holder
 
@@ -29,8 +29,12 @@ local function drawHolder()
     end)
 end
 
+-- With the map tabs module the map lives in its Map tab (nil until that exists); else it fills the layout slot.
 local function slotOf()
-    local ok, s = pcall(function() return rmgui.layout.get("map") end)
+    local ok, s = pcall(function()
+        if rmgui.maptabs and rmgui.maptabs.env_ then return rmgui.maptabs.slot("map") end
+        return rmgui.layout.get("map")
+    end)
     return ok and s or nil
 end
 
@@ -59,6 +63,9 @@ end
 -- no clicks (seen live). The widget is raised again each time.
 local function raiseMap()
     local w = adopted or mapper
+    -- the Compass tab hides the map: raising it now would draw it over the compass
+    local okT, tab = pcall(function() return rmgui.maptabs and rmgui.maptabs.active() end)
+    if okT and tab and tab ~= "map" then return end
     -- shown too: the mapper's pane can be left hidden by an uninstall or the layout build (seen live after an update).
     -- raiseAll lifts the pane's frame and children, not just the frame: raise alone left it behind the panel labels.
     if w then pcall(w.show, w) pcall(w.raiseAll or w.raise, w) end
