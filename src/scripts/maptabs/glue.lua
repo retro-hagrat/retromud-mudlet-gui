@@ -132,6 +132,12 @@ local function drawExitsText()
     local list = {}
     for _, w in ipairs(ROSE_DIRS) do if exits[w] then list[#list + 1] = w end end
     for _, w in ipairs({ "up", "down" }) do if exits[w] then list[#list + 1] = w end end
+    -- named exits (guild, enter, out ...) have no word or rose point, but the player must still see them
+    local known, extra = { up = true, down = true }, {}
+    for _, w in ipairs(ROSE_DIRS) do known[w] = true end
+    for w in pairs(exits) do if not known[w] then extra[#extra + 1] = w end end
+    table.sort(extra)
+    for _, w in ipairs(extra) do list[#list + 1] = w end
     local text
     if #list == 0 then
         text = "exits: none"
