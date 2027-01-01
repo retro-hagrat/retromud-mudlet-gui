@@ -31,12 +31,12 @@ local OVERLAYS = { "north", "northeast", "east", "southeast", "south", "southwes
 
 local env, ids, ctx, built, active, exits
 local strip, tabs, body, panes, cells, kill
-local back, rose, plate, lits, exitsText
+local back, rose, plate, lits, exitsText, imageBtn, pic
 
 local function reset()
     env, ids, ctx, built, active, exits = nil, {}, nil, false, "map", {}
     strip, tabs, body, panes, cells, kill = nil, {}, nil, {}, {}, nil
-    back, rose, plate, lits, exitsText = nil, nil, nil, {}, nil
+    back, rose, plate, lits, exitsText, imageBtn, pic = nil, nil, nil, {}, nil, nil, nil
 end
 reset()
 
@@ -180,9 +180,49 @@ local function drawRose()
     end
 end
 
+local ICON_PX = 14
+local MAX_STRETCH = 1.2 -- the picture is square; the pane may differ from that by this factor
+local function imageOn()
+    local u = env and env.settings and env.settings.ui
+    return not (type(u) == "table" and u.compassImage == false)
+end
+
+-- behind the rose: the plain surface colour on `back`, and on top of it `pic`, the theme's landscape (compass.png). The picture is scaled to
+-- fill the pane, but it is square and the pane is not: it is never stretched more than MAX_STRETCH, so in a very wide or tall pane it stays
+-- a little smaller than the pane and centred (see fit), never cropped.
 local function drawBack()
     local c = colors()
+    local image = imageOn() and ctx and ctx.image and ctx.image("compass")
     if back and c then pcall(back.setStyleSheet, back, ("QLabel{background-color: %s; border: none;}"):format(rgb(c.surface))) end
+    if pic then
+        if image then
+            pcall(pic.setStyleSheet, pic, ("QLabel{background-color: transparent; border-image: url('%s') 0 0 0 0 stretch stretch;}"):format(image))
+            pcall(pic.show, pic)
+        else
+            pcall(pic.hide, pic)
+        end
+    end
+    if imageBtn then
+        local path = ((env.homeDir or "") .. "/retromud-gui/chat/" .. (imageOn() and "image-on" or "image-off") .. ".png"):gsub("\\", "/")
+        local ok, there = pcall(env.exists, path)
+        if ok and there then
+            pcall(imageBtn.setStyleSheet, imageBtn, ("QLabel{background-color: transparent; border: none; background-image: url('%s'); background-repeat: no-repeat; background-position: center;}"):format(path))
+            pcall(imageBtn.echo, imageBtn, "")
+        else
+            pcall(imageBtn.echo, imageBtn, imageOn() and "img" or "col")
+        end
+        pcall(imageBtn.setToolTip, imageBtn, imageOn() and "Compass background: picture (click for plain colour)" or "Compass background: plain colour (click for picture)")
+        pcall(imageBtn.raise, imageBtn)
+    end
+end
+
+local function toggleImage()
+    local s = env and env.settings
+    if type(s) ~= "table" then return end
+    s.ui = type(s.ui) == "table" and s.ui or {}
+    s.ui.compassImage = not imageOn()
+    if type(env.saveSettings) == "function" then pcall(env.saveSettings) end
+    drawBack()
 end
 
 -- the rose is a square in the middle of the compass area; the area can be any size
@@ -191,6 +231,12 @@ local function fit()
     if not (rose and pane) then return end
     local ok, w, h = pcall(function() return pane:get_width(), pane:get_height() end)
     if not ok or type(w) ~= "number" or type(h) ~= "number" or w <= 0 or h <= 0 then return end
+    if pic then -- the picture: the whole pane, or as much of it as keeps the stretch within MAX_STRETCH, centred
+        local pw, ph = w, h
+        if w / h > MAX_STRETCH then pw = math.floor(h * MAX_STRETCH) elseif h / w > MAX_STRETCH then ph = math.floor(w * MAX_STRETCH) end
+        pcall(pic.move, pic, math.floor((w - pw) / 2), math.floor((h - ph) / 2))
+        pcall(pic.resize, pic, pw, ph)
+    end
     local side = math.floor(math.min(w * ROSE_W, h * ROSE_H))
     pcall(rose.move, rose, math.floor((w - side) / 2), math.floor(h * ROSE_TOP))
     pcall(rose.resize, rose, side, side)
@@ -238,6 +284,7 @@ end
 
 local function buildCompass(pane)
     back = newLabel("back", 0, 0, "100%", "100%", pane)
+    pic = newLabel("pic", 0, 0, "100%", "100%", pane)
     rose = Geyser.Container:new({ name = PREFIX .. "rose", x = 0, y = 0, width = 10, height = 10 }, pane)
     plate = newLabel("rose.plate", 0, 0, "100%", "100%", rose)
     for _, w in ipairs(OVERLAYS) do lits[w] = newLabel("rose.lit." .. w, 0, 0, "100%", "100%", rose) end
@@ -250,6 +297,7 @@ local function buildCompass(pane)
     exitsText = newLabel("exits", EXITS_BOX[1] .. "%", EXITS_BOX[2] .. "%", EXITS_BOX[3] .. "%", EXITS_BOX[4] .. "%", pane)
     kill = newLabel("kill", KILL_BOX[1] .. "%", KILL_BOX[2] .. "%", KILL_BOX[3] .. "%", KILL_BOX[4] .. "%", pane, function() send(killCommand()) end)
     if kill then pcall(kill.setToolTip, kill, "sends: " .. killCommand()) end
+    imageBtn = newLabel("imagebtn", "1%", "1%", ICON_PX, ICON_PX, pane, toggleImage) -- top left: the bottom left holds the exits
     fit()
 end
 

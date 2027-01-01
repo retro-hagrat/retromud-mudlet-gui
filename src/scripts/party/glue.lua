@@ -31,6 +31,51 @@ end
 
 local function rgb(c) return ("rgb(%d, %d, %d)"):format(c[1], c[2], c[3]) end
 
+-- The theme's capital city picture (party.png) is the first child, so it sits behind the rows. It is scaled to fill the panel (the art is 7:3, the panel nearly so), not cropped (never lower() it: that goes behind the panel too), centred and not scaled (the art is made large, so a small
+-- panel crops it evenly). The button at the bottom left switches it off (settings.ui.partyImage).
+local ICON_PX = 14
+local function imageOn()
+    local u = P.env and P.env.settings and P.env.settings.ui
+    return not (type(u) == "table" and u.partyImage == false)
+end
+
+local function iconPath(on)
+    return ((P.env.homeDir or "") .. "/retromud-gui/chat/" .. (on and "image-on" or "image-off") .. ".png"):gsub("\\", "/")
+end
+
+local function drawBackground()
+    local on = imageOn()
+    if P.bg then
+        if on and P.image then
+            pcall(P.bg.setStyleSheet, P.bg, ("QLabel{background-color: transparent; border-image: url('%s') 0 0 0 0 stretch stretch;}"):format(P.image))
+            pcall(P.bg.show, P.bg)
+        else
+            pcall(P.bg.hide, P.bg)
+        end
+    end
+    if P.imageBtn then
+        local path = iconPath(on)
+        local ok, there = pcall(P.env.exists, path)
+        if ok and there then
+            pcall(P.imageBtn.setStyleSheet, P.imageBtn, ("QLabel{background-color: transparent; border: none; background-image: url('%s'); background-repeat: no-repeat; background-position: center;}"):format(path))
+            pcall(P.imageBtn.echo, P.imageBtn, "")
+        else
+            pcall(P.imageBtn.echo, P.imageBtn, on and "img" or "col", P.textHex, "c")
+        end
+        pcall(P.imageBtn.setToolTip, P.imageBtn, on and "Party background: picture (click for plain colour)" or "Party background: plain colour (click for picture)")
+        pcall(P.imageBtn.raise, P.imageBtn)
+    end
+end
+
+local function toggleImage()
+    local settings = P.env and P.env.settings
+    if type(settings) ~= "table" then return end
+    settings.ui = type(settings.ui) == "table" and settings.ui or {}
+    settings.ui.partyImage = not imageOn()
+    if type(P.env.saveSettings) == "function" then pcall(P.env.saveSettings) end
+    drawBackground()
+end
+
 local function draw()
     local members = P.last or {}
     for i, row in ipairs(P.rows or {}) do
@@ -72,7 +117,9 @@ local function destroy()
         for _, w in pairs(row) do pcall(w.delete, w) end
     end
     if P.header then pcall(P.header.delete, P.header) end
-    P.rows, P.container, P.header, P.layout = nil, nil, nil, nil
+    if P.bg then pcall(P.bg.delete, P.bg) end
+    if P.imageBtn then pcall(P.imageBtn.delete, P.imageBtn) end
+    P.rows, P.container, P.header, P.layout, P.bg, P.imageBtn = nil, nil, nil, nil, nil, nil
 end
 
 local function build(env)
@@ -84,6 +131,9 @@ local function build(env)
     destroy()
     P.rows, P.container, P.layout = {}, c, key
     local made, err = pcall(function()
+        P.bg = Geyser.Label:new({ name = PREFIX .. "bg", x = 0, y = 0, width = "100%", height = "100%" }, c) -- first child: behind the rows
+        P.imageBtn = Geyser.Label:new({ name = PREFIX .. "imagebtn", x = "1%", y = "78%", width = ICON_PX, height = ICON_PX }, c)
+        pcall(P.imageBtn.setClickCallback, P.imageBtn, toggleImage)
         if not P.tiles then
             local h = lineHeight()
             for i = 1, rowCount() do
@@ -128,6 +178,7 @@ local function build(env)
         env.say("party gauges failed: " .. tostring(err), "warn")
         return
     end
+    pcall(drawBackground)
     styleAll()
     draw()
 end
@@ -155,6 +206,7 @@ function P.init(env)
     local okT, errT = pcall(rmgui.theme.register, ELEMENT, function(ctx)
         local c = ctx.theme.colors
         P.textHex = ctx.textColor("panel")
+        P.image = ctx.image and ctx.image("party")
         P.labelStyle = ("QLabel{background-color: transparent; color: %s; font-size: %dpt;}"):format(
             P.textHex, (ctx.theme.fonts and ctx.theme.fonts.size) or 10)
         P.style = {}
@@ -167,6 +219,7 @@ function P.init(env)
         end
         styleAll()
         pcall(draw)
+        pcall(drawBackground)
     end)
     if not okT then pcall(env.say, "party theme failed: " .. tostring(errT), "warn") end
     local okL, idL = pcall(env.lineTrigger, onLine)

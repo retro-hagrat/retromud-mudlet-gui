@@ -183,6 +183,21 @@ eq(c[1] .. c[2] .. c[3], cs[1] .. cs[2] .. cs[3], "console recoloured")
 F.lines("Aldric <wiz>: w", "x")
 eq(tab("wizard").styleSheet ~= nil, true, "lazy tab gets the current theme")
 
+-- the chat background is the theme's chat picture (centred, once) when it exists, else nothing
+local calls = {}
+setBackgroundImage = function(name, path, mode) calls[#calls + 1] = { "set", name, path, mode } end
+resetBackgroundImage = function(name) calls[#calls + 1] = { "reset", name } end
+F.files[env.dirs.themes .. "/raji/chat.png"] = "x"
+rmgui.theme.apply("raji", env, env.settings)
+local last
+for _, k in ipairs(calls) do if k[2] == "rmgui.chat.console.all" then last = k end end
+eq(last and last[1] .. " " .. last[3]:match("raji/chat.png$") .. " " .. last[4], "set raji/chat.png 1", "raji: chat picture scaled to fill behind the chat")
+calls = {}
+rmgui.theme.apply("crypt", env, env.settings)
+for _, k in ipairs(calls) do if k[2] == "rmgui.chat.console.all" then last = k end end
+eq(last[1], "reset", "a theme with no picture clears it")
+setBackgroundImage, resetBackgroundImage = nil, nil
+
 ---------------------------------------------------------------- teardown and failure
 local function empty(label)
     local k = F.counts()
@@ -217,7 +232,7 @@ rmgui.layout = { get = function() return slot end }
 F.fire("rmgui.onLayout", { layout = "wide" })
 eq(tab("all") ~= nil, true, "built on onLayout")
 F.fire("rmgui.onLayout", { layout = "wide" })
-eq(F.counts().objects, 1 + 1 + 7 * 3 + 2, "second onLayout adds nothing (strip, slot, 7 tabs with image, text and console, 2 font buttons)")
+eq(F.counts().objects, 1 + 1 + 7 * 3 + 2 + 1, "second onLayout adds nothing (strip, slot, 7 tabs with image, text and console, 2 font buttons, the picture toggle)")
 G.teardown(env)
 F.objects.slot:delete()
 empty("teardown after late build")
@@ -288,6 +303,15 @@ for _, v in ipairs({ 1e300, math.huge, 0 / 0, -5, 1.5, "x" }) do
     eq(F.objects["rmgui.chat.console.all"].maxLines, 2000, "maxLines " .. tostring(v) .. " falls back")
     G.teardown(env)
 end
+
+-- chat picture toggle (bottom left)
+start()
+local tog = F.objects["rmgui.chat.imagebtn"]
+assert(tog, "toggle button exists")
+tog:fireClick()
+eq(env.settings.chat.image, false, "toggle turns the picture off and keeps it")
+tog:fireClick()
+eq(env.settings.chat.image, true, "toggle turns it on again")
 
 -- font size buttons
 start()

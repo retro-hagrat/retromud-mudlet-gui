@@ -9,7 +9,7 @@ function S.defaults()
         mapTheming = true,
         cmdlineTheming = false,
         layout = { mode = "auto" },
-        ui = { hintShown = false },
+        ui = { hintShown = false, partyImage = true, compassImage = true }, -- partyImage: the capital city picture behind the party panel
         prots = { tiles = true }, -- protection tiles on the party panel (doc/spec/protections.md PROT-050)
         mapTab = "map", -- tab of the map area: map or compass
         killCommand = "kill monster", -- what the compass kill button sends
@@ -18,6 +18,7 @@ function S.defaults()
         chat = {
             maxLines = 2000,
             fontSize = 10, -- chat console font, changed with the A- / A+ buttons
+            image = true, -- the theme's chat picture behind the text; the bottom left button switches it to the plain colour
             -- true because the spec has not decided yet (CHAT-040, open question 8)
             keepInMain = { chat = true, world = true, wizard = true, info = true, alert = true, guild = true, party = true, tells = true },
         },
@@ -38,6 +39,7 @@ local checks = {
     topHeight = { positive, "a number above 0" },
     maxLines = { function(v) return isNum(v) and v % 1 == 0 and v >= 100 and v <= 20000 end, "an integer from 100 to 20000" },
     fontSize = { function(v) return isNum(v) and v % 1 == 0 and v >= 6 and v <= 24 end, "an integer from 6 to 24" },
+    image = { function(v) return type(v) == "boolean" end, "a boolean" },
     hintShown = { function(v) return type(v) == "boolean" end, "a boolean" },
     keep = { function(v) return type(v) == "boolean" end, "a boolean" },
     customRows = { function(v) return isNum(v) and v % 1 == 0 and v >= 3 and v <= 12 end, "an integer from 3 to 12" },
@@ -98,7 +100,7 @@ local function mergeRaw(saved)
         overlay(t, out.layout, { mode = "mode", chatWidth = "chatWidth", sideWidth = "sideWidth", topHeight = "topHeight" }, "layout.", problems)
     end, problems)
     section(saved, "ui", function(t)
-        overlay(t, out.ui, { hintShown = "hintShown" }, "ui.", problems)
+        overlay(t, out.ui, { hintShown = "hintShown", partyImage = "image", compassImage = "image" }, "ui.", problems)
     end, problems)
     section(saved, "prots", function(t)
         overlay(t, out.prots, { tiles = "tiles" }, "prots.", problems)
@@ -107,7 +109,7 @@ local function mergeRaw(saved)
     section(saved, "chat", function(t)
         local rest = {}
         for k, v in pairs(t) do if k ~= "keepInMain" then rest[k] = v end end
-        overlay(rest, out.chat, { maxLines = "maxLines", fontSize = "fontSize" }, "chat.", problems)
+        overlay(rest, out.chat, { maxLines = "maxLines", fontSize = "fontSize", image = "image" }, "chat.", problems)
         section(t, "keepInMain", function(km)
             local rules = {}
             for k in pairs(out.chat.keepInMain) do rules[k] = "keep" end

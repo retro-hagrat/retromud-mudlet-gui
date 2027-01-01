@@ -159,6 +159,16 @@ rmgui.maptabs.init(env)
 rmgui.maptabs.teardown()
 F.failOn = nil
 
+-- the planet picture toggle
+env = world(); rmgui.maptabs.init(env)
+local tb = F.objects["rmgui.maptabs.imagebtn"]
+eq(tb ~= nil, true, "compass picture toggle exists")
+tb:fireClick()
+eq(env.settings.ui.compassImage, false, "toggle turns the planet off")
+tb:fireClick()
+eq(env.settings.ui.compassImage, true, "toggle turns it on again")
+rmgui.maptabs.teardown()
+
 -- reload while live must not leak
 env = world(); rmgui.maptabs.init(env)
 local before = F.counts()

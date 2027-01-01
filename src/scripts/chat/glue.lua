@@ -94,9 +94,24 @@ local function layoutTabs()
     end
 end
 
+-- The console background is the theme's `chat` picture (chat.png), scaled to fill the panel, when the theme has one; else the plain surface
+-- colour. The panel is a little narrower than the art is, so the picture is squeezed slightly sideways, never cropped to a blurry middle slice.
+-- The colour stays under the picture. Text with a background of its own (chat highlights) keeps it; text on the default background
+-- shows the picture. The bottom left button (settings.chat.image) switches the picture off: the plain colour then.
+local function imageOn()
+    local c = S.env and S.env.settings and S.env.settings.chat
+    return not (type(c) == "table" and c.image == false)
+end
+
 local function paintConsole(c)
     local s = S.ctx and S.ctx.theme.colors.surface
     if s then pcall(c.setColor, c, s[1], s[2], s[3]) end
+    local image = imageOn() and S.ctx and S.ctx.image and S.ctx.image("chat")
+    if image and type(setBackgroundImage) == "function" then
+        pcall(setBackgroundImage, c.name, image, 1) -- mode 1: scaled to fill the panel (the art is 2:3, the panel about 3:5: a slight squeeze)
+    elseif type(resetBackgroundImage) == "function" then
+        pcall(resetBackgroundImage, c.name)
+    end
 end
 
 -- the two font buttons float over the bottom right corner of the consoles
@@ -135,6 +150,42 @@ local function addFontButtons()
         S.fontBtns[i] = b
     end
     drawFontButtons()
+end
+
+local function drawImageButton()
+    local b = S.imageBtn
+    if not b then return end
+    local on = imageOn()
+    -- game-icons art: mountains = the picture is on, paint bucket = plain colour. Text is the fallback if the file is missing.
+    local path = ((S.env.homeDir or "") .. "/retromud-gui/chat/" .. (on and "image-on" or "image-off") .. ".png"):gsub("\\", "/")
+    local okx, there = pcall(S.env.exists, path)
+    if okx and there then
+        pcall(b.setStyleSheet, b, ("QLabel{background-color: transparent; border: none; background-image: url('%s'); background-repeat: no-repeat; background-position: center;}"):format(path))
+        pcall(b.echo, b, "")
+    else
+        local hex = S.ctx and S.ctx.textColor("panel")
+        pcall(b.echo, b, on and "img" or "col", hex, "c")
+    end
+    pcall(b.setToolTip, b, on and "Chat background: picture (click for plain colour)" or "Chat background: plain colour (click for picture)")
+    pcall(b.raise, b)
+end
+
+local function toggleImage()
+    local settings = S.env and S.env.settings
+    if type(settings) ~= "table" then return end
+    settings.chat = type(settings.chat) == "table" and settings.chat or {}
+    settings.chat.image = not imageOn()
+    if type(S.env.saveSettings) == "function" then pcall(S.env.saveSettings) end
+    for _, c in pairs(S.consoles) do paintConsole(c) end
+    drawImageButton()
+end
+
+local function addImageButton()
+    local b = Geyser.Label:new({ name = NAME .. ".imagebtn", x = "1%", y = "94%", width = 14, height = 14 }, S.slot)
+    pcall(b.setClickCallback, b, toggleImage)
+    S.objs[#S.objs + 1] = b
+    S.imageBtn = b
+    drawImageButton()
 end
 
 local function activate(id)
@@ -177,12 +228,13 @@ local function addTab(id)
     drawTab(id)
     if def.id == S.active then c:show() end
     drawFontButtons() -- a new console stacks above the buttons: raise them again
+    drawImageButton()
 end
 
 local function destroyObjects()
     for i = #S.objs, 1, -1 do pcall(S.objs[i].delete, S.objs[i]) end
     S.objs, S.tabs, S.tabText, S.consoles, S.order, S.unread, S.open = {}, {}, {}, {}, {}, {}, {}
-    S.strip, S.built, S.fontBtns = nil, false, nil
+    S.strip, S.built, S.fontBtns, S.imageBtn = nil, false, nil, nil
 end
 
 local function build()
@@ -197,6 +249,7 @@ local function build()
         for _, t in ipairs(C.TABS) do if not t.lazy then addTab(t.id) end end
         activate("all")
         addFontButtons()
+        addImageButton()
     end)
     if not ok2 then
         say("chat panel failed: " .. tostring(err), "err")

@@ -102,6 +102,7 @@ The art is pixel art. A plain stretch smears it, which we saw in Mudlet. So ever
 | File | Role | Art size (px) | Slice (px): top, right, bottom, left | Drawn as |
 |---|---|---|---|---|
 | `window.png` | The column background | 128 x 128 | none | A tile at its own size. Qt cannot scale a tile |
+| `chat.png` | The chat panel background | about 1024 x 1536, painted, not pixel art | none | Shown once, centred, not scaled and not tiled: a bigger panel shows the plain colour around it, a smaller one crops it evenly. Optional: a theme without it keeps the plain colour. Made by `tools/theme-art/chat_background.py` (Runware) |
 | `panel.png` | The panels | 64 x 64 | 16, 16, 16, 16 | Nine-slice |
 | `statusbar.png` | The status bar | 64 x 32 | 8, 16, 8, 16 | Nine-slice |
 | `button.png` | The buttons | 48 x 48 | 12, 12, 12, 12 | Nine-slice |
@@ -161,6 +162,8 @@ The motifs follow the planet style guide:
 | `sosel` | Volcano and jungle, black basalt with glowing lava cracks, dinosaur claw and scale patterns, fern leaves |
 | `wysoom` | Deep ocean, coral and polished shells, shark fins and shark teeth, rolling waves |
 | `raji` | Sky and djinn, Arabian arches and filigree, drifting clouds and stars, lamp and smoke swirls, gold trim |
+
+The `raji` button, tab and tabActive are drawn by a script, `tools/theme-art/wind_button.py` (120x48, 12 px slices). The generated sun-and-arch frame put one big circle every 24 px along the top edge and looked busy; the drawn frame repeats every 96 px and has only two thin wind streaks, a curl and three stars. Rerun the script to rebuild the three files.
 
 The `sosel` button is a hand-made combination: the volcano top (and sides) of a generated image (seed 102) and the green fern bottom band of an earlier image (seed 72). The player chose the green jungle bottom over an orange thorn bottom. The player asked for a volcano on top and jungle at the bottom. The image file is the source of truth, because it cannot be rebuilt from one run of the script. The tabs of `sosel` follow from it with `--derive-tabs`.
 

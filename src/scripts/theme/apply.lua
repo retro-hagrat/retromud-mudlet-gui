@@ -90,6 +90,13 @@ function T.apply(name, env, settings)
             local ok, path = pcall(T.findImage, role, name, env.dirs, env.exists)
             if ok then images[role] = path end
         end
+        -- `chat.png`: the chat panel background, one big picture shown once. Not a styled role, so it is not in T.roles.
+        local ok, path = pcall(T.findImage, "chat", name, env.dirs, env.exists)
+        if ok then images.chat = path end
+        local okp, ppath = pcall(T.findImage, "party", name, env.dirs, env.exists) -- `party.png`: the capital city behind the party panel
+        if okp then images.party = ppath end
+        local okc, cpath = pcall(T.findImage, "compass", name, env.dirs, env.exists) -- `compass.png`: the planet behind the compass
+        if okc then images.compass = cpath end
     end
     local ctx = {
         theme = theme, name = name,
